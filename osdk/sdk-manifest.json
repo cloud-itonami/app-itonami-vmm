@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vmm-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiVmm",
+  "ontologySha256": "f12a8f75cb76fdb9587cd17d4a9f3de95b2734626693790084f3e474a0ef7079",
+  "ontologyMetadataSha256": "4d0971e0c17553a6ce9fa41474a173af284c29f6a45b35844172114627a11452",
+  "sdkTreeSha256": "9eb6191664be6f109d62ea3877812a80ffb37d934ab5da964f619b9bc8903a1e",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "22e8edb9fb1a57cb5e170f79e4df7c1431a740b65b6121ef15083b40d308b79a"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f159623a5d201b10a209da39669af3603b121510874d2c9231c2c63734344b4f"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "4b9c19ea42b44c5f02839d745deb9b7ba905de9b31962b5ed863b5c0ce818698"
+    },
+    {
+      "path": "sdk/ontology/actions/declareGuestPosture.ts",
+      "sha256": "8f038d427408304cdcac37ffca846d9a00de2977430a089cdf2d58196f82f3dc"
+    },
+    {
+      "path": "sdk/ontology/actions/generateFdtSpec.ts",
+      "sha256": "99a3c7c43a60adb9b14427a8253cef86d00ef01fe9b47803a2de914212879ef1"
+    },
+    {
+      "path": "sdk/ontology/actions/registerExitHandler.ts",
+      "sha256": "e6676cc59ec7897b61227a3d6944474b653923f5a95c42cfea159a41e15d0d9f"
+    },
+    {
+      "path": "sdk/ontology/actions/updateBootSequence.ts",
+      "sha256": "e74b50cef2236b4bc8c606d029c16ef4710ab615e38fc993b0584c1a7ad36367"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyKirFreshness.ts",
+      "sha256": "a48150376066342d230346f1ea04997b4941fe17ba988e49abf2c6b8e4f2e5dd"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "f370f9275534d39cb00712a41df655b1772d8de5bd4a62fffa2bf3eb8b526ad2"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "f1881e9db75397b8d52dfa2b44b33da5dc6052aed5cd42c556bb8972a532f490"
+    },
+    {
+      "path": "sdk/ontology/objects/BootSequence.ts",
+      "sha256": "8b080ca467cba90eefb48482bef8886046561de5bfc5c4ddfdd4637af9a51449"
+    },
+    {
+      "path": "sdk/ontology/objects/DecisionCore.ts",
+      "sha256": "87fa9a7e9133c8806516c3dd840e2178435ec76a16cabaa3108313af72a22fce"
+    },
+    {
+      "path": "sdk/ontology/objects/DeviceTreeSpec.ts",
+      "sha256": "3920f6f36b5072ce1103026e1473eb4139163582c15bb8109141b5c294d3fa57"
+    },
+    {
+      "path": "sdk/ontology/objects/ExitHandler.ts",
+      "sha256": "6895a99ce2b8ad306d900377c75ce968ca66a9ebe0a3cb54928c7d5c9993c99f"
+    },
+    {
+      "path": "sdk/ontology/objects/GuestPosture.ts",
+      "sha256": "1fad3bdd607d481df3a871664c3aa2dc01b0dc6b28c22d38851725d4b79bb2b9"
+    },
+    {
+      "path": "sdk/ontology/objects/OracleArtifact.ts",
+      "sha256": "8209e0b60eed17f657544d529ba83547b60d32d16177c5e49576834ddce574d2"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

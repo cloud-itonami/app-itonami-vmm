@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-vmm
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.vmmdecisioncores.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-vmm")
+  (:iri-base "https://itonami.cloud/ns/vmm-decision-cores#")
+
+  (class :vmm-decision-cores/DecisionCore
+    (:extends [:kotoba/Resource])
+    (:implements [:vmm-decision-cores/DomainGovernedArtifact])
+    (:primary-key :vmm-decision-cores/coreId)
+    (:required [:vmm-decision-cores/coreId :vmm-decision-cores/sourcePath :vmm-decision-cores/kirArtifactPath :vmm-decision-cores/lastCompiledAt :vmm-decision-cores/isFresh])
+    (:invariant "forall core :DecisionCore, exists artifact :OracleArtifact where artifact.sourceCoreId == core.coreId and artifact.isVerified == true")
+    (:meaning "Ensures that every DecisionCore has exactly one OracleArtifact whose checksum matches the compiled source, preventing stale artifacts from s"))
+
+  (class :vmm-decision-cores/GuestPosture
+    (:extends [:kotoba/Resource])
+    (:implements [:vmm-decision-cores/DomainGovernedArtifact])
+    (:primary-key :vmm-decision-cores/postureId)
+    (:required [:vmm-decision-cores/postureId :vmm-decision-cores/teeMode :vmm-decision-cores/bootProtocol :vmm-decision-cores/isAttestationRequired :vmm-decision-cores/declaredAt])
+    (:invariant "forall posture :GuestPosture, forall handler :ExitHandler where handler.boundPosture == posture, handler.exitType is compatible with posture")
+    (:meaning "Guarantees that all ExitHandlers bound to a GuestPosture are compatible with its declared TEE mode and boot protocol."))
+
+  (class :vmm-decision-cores/ExitHandler
+    (:extends [:kotoba/Resource])
+    (:implements [:vmm-decision-cores/DomainGovernedArtifact])
+    (:primary-key :vmm-decision-cores/handlerId)
+    (:required [:vmm-decision-cores/handlerId :vmm-decision-cores/exitType :vmm-decision-cores/dispatchPriority :vmm-decision-cores/isBlocking :vmm-decision-cores/lastModifiedAt :vmm-decision-cores/postureId])
+    (:invariant "forall seq :BootSequence, exists fdt :DeviceTreeSpec where fdt == seq.referencedFdtSpecs and fdt.cpuCount matches posture.cpuCount")
+    (:meaning "Ensures that every BootSequence references a DeviceTreeSpec that is consistent with the guest posture's CPU count and interrupt controller t"))
+
+  (class :vmm-decision-cores/DeviceTreeSpec
+    (:extends [:kotoba/Resource])
+    (:implements [:vmm-decision-cores/DomainGovernedArtifact])
+    (:primary-key :vmm-decision-cores/fdtSpecId)
+    (:required [:vmm-decision-cores/fdtSpecId :vmm-decision-cores/compatibleStrings :vmm-decision-cores/interruptControllerType :vmm-decision-cores/cpuCount :vmm-decision-cores/generatedAt :vmm-decision-cores/bootSeqId :vmm-decision-cores/postureId])
+    (:invariant "forall artifact :OracleArtifact, artifact.isVerified == true implies artifact.verifiedAt is not null")
+    (:meaning "Prevents deployment of OracleArtifacts that have not been verified as fresh against their source DecisionCore."))
+
+  (class :vmm-decision-cores/BootSequence
+    (:extends [:kotoba/Resource])
+    (:implements [:vmm-decision-cores/DomainGovernedArtifact])
+    (:primary-key :vmm-decision-cores/bootSeqId)
+    (:required [:vmm-decision-cores/bootSeqId :vmm-decision-cores/psciMethod :vmm-decision-cores/entryPointOffset :vmm-decision-cores/isWarmBoot :vmm-decision-cores/lastUpdatedAt :vmm-decision-cores/postureId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An ordered sequence of boot decisions for bringing up a foreign guest on AArch64, including PSCI and HVC coordination."))
+
+  (class :vmm-decision-cores/OracleArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:vmm-decision-cores/DomainGovernedArtifact])
+    (:primary-key :vmm-decision-cores/artifactId)
+    (:required [:vmm-decision-cores/artifactId :vmm-decision-cores/sourceCoreId :vmm-decision-cores/checksum :vmm-decision-cores/isVerified :vmm-decision-cores/verifiedAt :vmm-decision-cores/coreId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A precompiled KIR EDN artifact shipped in resources/vmm/oracle, verified for freshness against its Kotoba source."))
+
+  (relation :vmm-decision-cores/coreProducesArtifact
+    (:from :vmm-decision-cores/DecisionCore)
+    (:to :vmm-decision-cores/OracleArtifact)
+    (:foreign-key :vmm-decision-cores/coreId))
+
+  (relation :vmm-decision-cores/postureGovernsBoot
+    (:from :vmm-decision-cores/GuestPosture)
+    (:to :vmm-decision-cores/BootSequence)
+    (:foreign-key :vmm-decision-cores/postureId))
+
+  (relation :vmm-decision-cores/bootSeqUsesFdt
+    (:from :vmm-decision-cores/BootSequence)
+    (:to :vmm-decision-cores/DeviceTreeSpec)
+    (:foreign-key :vmm-decision-cores/bootSeqId))
+
+  (relation :vmm-decision-cores/exitHandlerBoundToPosture
+    (:from :vmm-decision-cores/GuestPosture)
+    (:to :vmm-decision-cores/ExitHandler)
+    (:foreign-key :vmm-decision-cores/postureId))
+
+  (relation :vmm-decision-cores/fdtSpecConstrainedByPosture
+    (:from :vmm-decision-cores/GuestPosture)
+    (:to :vmm-decision-cores/DeviceTreeSpec)
+    (:foreign-key :vmm-decision-cores/postureId))
+
+  (action :vmm-decision-cores/verify-kir-freshness
+    (:target :vmm-decision-cores/OracleArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recompute the checksum of the shipped KIR artifact and compare against the stored checksum to confirm it matches the current Kotoba source."))
+
+  (action :vmm-decision-cores/declare-guest-posture
+    (:target :vmm-decision-cores/GuestPosture)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a guest posture declaration specifying TEE mode, boot protocol, and attestation requirements."))
+
+  (action :vmm-decision-cores/register-exit-handler
+    (:target :vmm-decision-cores/ExitHandler)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new exit dispatch rule for a specific VM exit type with defined priority and blocking behavior."))
+
+  (action :vmm-decision-cores/generate-fdt-spec
+    (:target :vmm-decision-cores/DeviceTreeSpec)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generate or regenerate a flattened device tree specification based on guest posture and boot sequence constraints."))
+
+  (action :vmm-decision-cores/update-boot-sequence
+    (:target :vmm-decision-cores/BootSequence)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Modify the PSCI method, entry point offset, or warm/cold boot flag for an existing boot sequence."))
+
+)
