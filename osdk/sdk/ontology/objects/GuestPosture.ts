@@ -3,7 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BootSequence } from './BootSequence.js';
 import type { ExitHandler } from './ExitHandler.js';
-import type { DeviceTreeSpec } from './DeviceTreeSpec.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,31 +20,37 @@ import type {
 
 export namespace GuestPosture {
   export type PropertyKeys =
-    | 'bootProtocol'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'declaredAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAttestationRequired'
-    | 'postureId'
-    | 'teeMode'
+    | 'guestName'
+    | 'lastPostureUpdate'
+    | 'memoryMiB'
+    | 'ontologyVerificationState'
+    | 'postureLevel'
+    | 'repositoryAnchorId'
+    | 'teeType'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'vcpuCount';
 
   export interface Links {
-    readonly boundExitHandlers: ExitHandler.ObjectSet;
-    readonly constrainedFdtSpecs: DeviceTreeSpec.ObjectSet;
-    readonly governedBootSequences: BootSequence.ObjectSet;
+    readonly bootSequences: BootSequence.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly exitHandlers: ExitHandler.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BootProtocol'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bootProtocol: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +60,15 @@ export namespace GuestPosture {
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredAt'
-     */
-    readonly declaredAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,21 +84,45 @@ export namespace GuestPosture {
     /**
      *   property status: active
      *
-     *   display name: 'IsAttestationRequired'
+     *   display name: 'GuestName'
      */
-    readonly isAttestationRequired: $PropType['boolean'] | undefined;
+    readonly guestName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostureId'
+     *   display name: 'LastPostureUpdate'
      */
-    readonly postureId: $PropType['string'];
+    readonly lastPostureUpdate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TeeMode'
+     *   display name: 'MemoryMiB'
      */
-    readonly teeMode: $PropType['string'] | undefined;
+    readonly memoryMiB: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PostureLevel'
+     */
+    readonly postureLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TeeType'
+     */
+    readonly teeType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +135,12 @@ export namespace GuestPosture {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VcpuCount'
+     */
+    readonly vcpuCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -125,16 +162,16 @@ export interface GuestPosture extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GuestPosture';
-  primaryKeyApiName: 'postureId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GuestPosture.ObjectSet;
     props: GuestPosture.Props;
     linksType: GuestPosture.Links;
     strictProps: GuestPosture.StrictProps;
-    requiredProps: 'postureId';
+    requiredProps: 'entityId';
     apiName: 'GuestPosture';
-    description: 'A declared security and execution posture for a foreign guest, including TEE attestation requirements and boot constraints.';
+    description: 'A declared security posture for a foreign guest OS running under the VMM, encoding TDX/SEV-SNP/ARM-CCA trust boundaries.';
     displayName: 'Guest Posture';
     icon: {
       type: 'blueprint';
@@ -143,26 +180,27 @@ export interface GuestPosture extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      boundExitHandlers: $ObjectMetadata.Link<ExitHandler, true>;
-      constrainedFdtSpecs: $ObjectMetadata.Link<DeviceTreeSpec, true>;
-      governedBootSequences: $ObjectMetadata.Link<BootSequence, true>;
+      bootSequences: $ObjectMetadata.Link<BootSequence, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      exitHandlers: $ObjectMetadata.Link<ExitHandler, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'postureId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BootProtocol'
+       *   display name: 'CanonicalTargetId'
        */
-      bootProtocol: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,15 +210,15 @@ export interface GuestPosture extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredAt'
-       */
-      declaredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,21 +234,45 @@ export interface GuestPosture extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAttestationRequired'
+       *   display name: 'GuestName'
        */
-      isAttestationRequired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      guestName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostureId'
+       *   display name: 'LastPostureUpdate'
        */
-      postureId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      lastPostureUpdate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TeeMode'
+       *   display name: 'MemoryMiB'
        */
-      teeMode: $PropertyDef<'string', 'nullable', 'single'>;
+      memoryMiB: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PostureLevel'
+       */
+      postureLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TeeType'
+       */
+      teeType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,10 +285,16 @@ export interface GuestPosture extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VcpuCount'
+       */
+      vcpuCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.GuestPosture';
     status: 'ACTIVE';
-    titleProperty: 'postureId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -236,7 +304,7 @@ export const GuestPosture = {
   type: 'object',
   apiName: 'GuestPosture',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'postureId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GuestPosture',

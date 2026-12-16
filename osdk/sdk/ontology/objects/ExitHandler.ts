@@ -17,24 +17,40 @@ import type {
 
 export namespace ExitHandler {
   export type PropertyKeys =
+    | 'avgLatencyUs'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dispatchPriority'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'exitType'
+    | 'exitCoreRef'
+    | 'exitReason'
     | 'governanceStatus'
-    | 'handlerId'
+    | 'handlerFunction'
     | 'isBlocking'
-    | 'lastModifiedAt'
-    | 'postureId'
+    | 'lastRegistered'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly boundPosture: $SingleLinkAccessor<GuestPosture>;
+    readonly guestPosture: $SingleLinkAccessor<GuestPosture>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AvgLatencyUs'
+     */
+    readonly avgLatencyUs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +60,15 @@ export namespace ExitHandler {
     /**
      *   property status: active
      *
-     *   display name: 'DispatchPriority'
-     */
-    readonly dispatchPriority: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -62,9 +78,15 @@ export namespace ExitHandler {
     /**
      *   property status: active
      *
-     *   display name: 'ExitType'
+     *   display name: 'ExitCoreRef'
      */
-    readonly exitType: $PropType['string'] | undefined;
+    readonly exitCoreRef: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExitReason'
+     */
+    readonly exitReason: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +96,9 @@ export namespace ExitHandler {
     /**
      *   property status: active
      *
-     *   display name: 'HandlerId'
+     *   display name: 'HandlerFunction'
      */
-    readonly handlerId: $PropType['string'];
+    readonly handlerFunction: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +108,21 @@ export namespace ExitHandler {
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'LastRegistered'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly lastRegistered: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostureId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly postureId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +156,16 @@ export interface ExitHandler extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ExitHandler';
-  primaryKeyApiName: 'handlerId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ExitHandler.ObjectSet;
     props: ExitHandler.Props;
     linksType: ExitHandler.Links;
     strictProps: ExitHandler.StrictProps;
-    requiredProps: 'handlerId';
+    requiredProps: 'entityId';
     apiName: 'ExitHandler';
-    description: 'A decision rule governing how a specific MMIO or hypercall exit from a guest is dispatched and handled by the monitor.';
+    description: 'A registered handler for a specific MMIO or HVC exit reason, defining how the VMM services a guest trap.';
     displayName: 'Exit Handler';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,30 @@ export interface ExitHandler extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      boundPosture: $ObjectMetadata.Link<GuestPosture, false>;
+      guestPosture: $ObjectMetadata.Link<GuestPosture, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'handlerId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AvgLatencyUs'
+       */
+      avgLatencyUs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +207,15 @@ export interface ExitHandler extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DispatchPriority'
-       */
-      dispatchPriority: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +225,15 @@ export interface ExitHandler extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExitType'
+       *   display name: 'ExitCoreRef'
        */
-      exitType: $PropertyDef<'string', 'nullable', 'single'>;
+      exitCoreRef: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExitReason'
+       */
+      exitReason: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +243,9 @@ export interface ExitHandler extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HandlerId'
+       *   display name: 'HandlerFunction'
        */
-      handlerId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      handlerFunction: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +255,21 @@ export interface ExitHandler extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'LastRegistered'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastRegistered: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostureId'
+       *   display name: 'OntologyVerificationState'
        */
-      postureId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +285,7 @@ export interface ExitHandler extends $ObjectTypeDefinition {
     };
     rid: 'ri.ExitHandler';
     status: 'ACTIVE';
-    titleProperty: 'handlerId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +295,7 @@ export const ExitHandler = {
   type: 'object',
   apiName: 'ExitHandler',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'handlerId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ExitHandler',

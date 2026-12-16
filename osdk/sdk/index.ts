@@ -1,4 +1,5 @@
 export {
+  admitDecisionCore,
   declareGuestPosture,
   generateFdtSpec,
   registerExitHandler,
@@ -15,7 +16,9 @@ export {
   DecisionCore,
   DeviceTreeSpec,
   ExitHandler,
+  RepositoryAnchor,
   GuestPosture,
+  SekaiShushuDomain,
   OracleArtifact,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

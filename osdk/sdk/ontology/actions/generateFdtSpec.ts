@@ -11,23 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateFdtSpec {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bootSeqId: {
-      displayName: 'BootSeqId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    compatibleStrings: {
-      displayName: 'CompatibleStrings';
+    compatibleString: {
+      displayName: 'CompatibleString';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    cpuCount: {
-      displayName: 'CpuCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,23 +35,23 @@ export namespace generateFdtSpec {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    fdtSpecId: {
-      displayName: 'FdtSpecId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    generatedAt: {
-      displayName: 'GeneratedAt';
+    fdtCoreRef: {
+      displayName: 'FdtCoreRef';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -65,14 +59,38 @@ export namespace generateFdtSpec {
       nullable: false;
       type: 'string';
     };
-    interruptControllerType: {
-      displayName: 'InterruptControllerType';
+    interruptCount: {
+      displayName: 'InterruptCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    isHotpluggable: {
+      displayName: 'IsHotpluggable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    lastGenerated: {
+      displayName: 'LastGenerated';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    mmioBaseAddress: {
+      displayName: 'MmioBaseAddress';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    postureId: {
-      displayName: 'PostureId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,30 +110,36 @@ export namespace generateFdtSpec {
   };
 
   /**
-   * Generate or regenerate a flattened device tree specification based on guest posture and boot sequence constraints.
+   * Generate or regenerate a flattened device tree specification from the FDT core decision.
    */
   export interface Params {
-    readonly bootSeqId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly compatibleStrings: ActionParam.PrimitiveType<'string'>;
-
-    readonly cpuCount: ActionParam.PrimitiveType<'integer'>;
+    readonly compatibleString: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fdtSpecId: ActionParam.PrimitiveType<'string'>;
-
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly fdtCoreRef?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly interruptControllerType: ActionParam.PrimitiveType<'string'>;
+    readonly interruptCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly postureId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isHotpluggable?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly lastGenerated?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly mmioBaseAddress: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace generateFdtSpec {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generate or regenerate a flattened device tree specification based on guest posture and boot sequence constraints.
+     * Generate or regenerate a flattened device tree specification from the FDT core decision.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateFdtSpec.Params,
@@ -140,31 +164,34 @@ export namespace generateFdtSpec {
 }
 
 /**
- * Generate or regenerate a flattened device tree specification based on guest posture and boot sequence constraints.
+ * Generate or regenerate a flattened device tree specification from the FDT core decision.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [bootSeqId]
- * @param {ActionParam.PrimitiveType<"string">} compatibleStrings
- * @param {ActionParam.PrimitiveType<"integer">} cpuCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} compatibleString
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fdtSpecId
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [fdtCoreRef]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} interruptControllerType
- * @param {ActionParam.PrimitiveType<"string">} [postureId]
+ * @param {ActionParam.PrimitiveType<"integer">} interruptCount
+ * @param {ActionParam.PrimitiveType<"boolean">} [isHotpluggable]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastGenerated]
+ * @param {ActionParam.PrimitiveType<"string">} mmioBaseAddress
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateFdtSpec extends ActionDefinition<generateFdtSpec.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateFdtSpec';
-    description: 'Generate or regenerate a flattened device tree specification based on guest posture and boot sequence constraints.';
-    displayName: 'Generate FDT Specification';
+    description: 'Generate or regenerate a flattened device tree specification from the FDT core decision.';
+    displayName: 'Generate FDT Spec';
     modifiedEntities: {
       DeviceTreeSpec: {
         created: true;

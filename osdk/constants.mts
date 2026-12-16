@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.vmmdecisioncores" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiVmm" as const;
 export const ONTOLOGY_DISPLAY_NAME = "VMM Decision Cores" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the Kotoba decision cores that govern foreign-guest virtual machine monitor behavior, covering boot, exit dispatch, devicetree, and TEE posture management." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for virtual machine monitor decision artifacts — guest postures, boot sequences, device tree specs, exit handlers, and oracle artifacts governed by Kotoba S-form specifications." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "vmmDecisionCoresToRepositoryAnchor",
+    "fromObject": "GuestPosture",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "vmmDecisionCoresToCanonicalParent",
+    "fromObject": "GuestPosture",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 5 as const;
 export const SDK_PACKAGE_NAME = "@itonami/vmm-decision-cores-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,33 +39,37 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "DecisionCore": "coreId",
-  "GuestPosture": "postureId",
-  "ExitHandler": "handlerId",
-  "DeviceTreeSpec": "fdtSpecId",
-  "BootSequence": "bootSeqId",
-  "OracleArtifact": "artifactId"
+  "GuestPosture": "entityId",
+  "BootSequence": "entityId",
+  "DeviceTreeSpec": "entityId",
+  "ExitHandler": "entityId",
+  "OracleArtifact": "entityId",
+  "DecisionCore": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "verify-kir-freshness": {
-    "objectType": "OracleArtifact",
-    "primaryKey": "artifactId"
-  },
   "declare-guest-posture": {
     "objectType": "GuestPosture",
-    "primaryKey": "postureId"
-  },
-  "register-exit-handler": {
-    "objectType": "ExitHandler",
-    "primaryKey": "handlerId"
-  },
-  "generate-fdt-spec": {
-    "objectType": "DeviceTreeSpec",
-    "primaryKey": "fdtSpecId"
+    "primaryKey": "entityId"
   },
   "update-boot-sequence": {
     "objectType": "BootSequence",
-    "primaryKey": "bootSeqId"
+    "primaryKey": "entityId"
+  },
+  "register-exit-handler": {
+    "objectType": "ExitHandler",
+    "primaryKey": "entityId"
+  },
+  "generate-fdt-spec": {
+    "objectType": "DeviceTreeSpec",
+    "primaryKey": "entityId"
+  },
+  "verify-kir-freshness": {
+    "objectType": "OracleArtifact",
+    "primaryKey": "entityId"
+  },
+  "admit-decision-core": {
+    "objectType": "DecisionCore",
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

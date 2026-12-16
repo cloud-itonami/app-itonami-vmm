@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BootSequence } from './BootSequence.js';
-import type { GuestPosture } from './GuestPosture.js';
+import type { OracleArtifact } from './OracleArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,44 +18,41 @@ import type {
 
 export namespace DeviceTreeSpec {
   export type PropertyKeys =
-    | 'bootSeqId'
-    | 'compatibleStrings'
-    | 'cpuCount'
+    | 'canonicalTargetId'
+    | 'compatibleString'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'fdtSpecId'
-    | 'generatedAt'
+    | 'fdtCoreRef'
     | 'governanceStatus'
-    | 'interruptControllerType'
-    | 'postureId'
+    | 'interruptCount'
+    | 'isHotpluggable'
+    | 'lastGenerated'
+    | 'mmioBaseAddress'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly constrainingPosture: $SingleLinkAccessor<GuestPosture>;
-    readonly referencingBootSequences: $SingleLinkAccessor<BootSequence>;
+    readonly bootSequence: $SingleLinkAccessor<BootSequence>;
+    readonly oracleArtifacts: OracleArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BootSeqId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bootSeqId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompatibleStrings'
+     *   display name: 'CompatibleString'
      */
-    readonly compatibleStrings: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CpuCount'
-     */
-    readonly cpuCount: $PropType['integer'] | undefined;
+    readonly compatibleString: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,21 +68,21 @@ export namespace DeviceTreeSpec {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FdtSpecId'
+     *   display name: 'FdtCoreRef'
      */
-    readonly fdtSpecId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
+    readonly fdtCoreRef: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +92,39 @@ export namespace DeviceTreeSpec {
     /**
      *   property status: active
      *
-     *   display name: 'InterruptControllerType'
+     *   display name: 'InterruptCount'
      */
-    readonly interruptControllerType: $PropType['string'] | undefined;
+    readonly interruptCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostureId'
+     *   display name: 'IsHotpluggable'
      */
-    readonly postureId: $PropType['string'] | undefined;
+    readonly isHotpluggable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastGenerated'
+     */
+    readonly lastGenerated: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MmioBaseAddress'
+     */
+    readonly mmioBaseAddress: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +158,16 @@ export interface DeviceTreeSpec extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DeviceTreeSpec';
-  primaryKeyApiName: 'fdtSpecId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DeviceTreeSpec.ObjectSet;
     props: DeviceTreeSpec.Props;
     linksType: DeviceTreeSpec.Links;
     strictProps: DeviceTreeSpec.StrictProps;
-    requiredProps: 'fdtSpecId';
+    requiredProps: 'entityId';
     apiName: 'DeviceTreeSpec';
-    description: 'A specification for the flattened device tree (FDT) passed to a foreign guest at boot time.';
+    description: 'A flattened device tree (FDT) specification describing MMIO regions, virtio-mmio devices, and interrupt routing for a guest.';
     displayName: 'Device Tree Specification';
     icon: {
       type: 'blueprint';
@@ -155,37 +176,31 @@ export interface DeviceTreeSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      constrainingPosture: $ObjectMetadata.Link<GuestPosture, false>;
-      referencingBootSequences: $ObjectMetadata.Link<BootSequence, false>;
+      bootSequence: $ObjectMetadata.Link<BootSequence, false>;
+      oracleArtifacts: $ObjectMetadata.Link<OracleArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'fdtSpecId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BootSeqId'
+       *   display name: 'CanonicalTargetId'
        */
-      bootSeqId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompatibleStrings'
+       *   display name: 'CompatibleString'
        */
-      compatibleStrings: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CpuCount'
-       */
-      cpuCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      compatibleString: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,21 +216,21 @@ export interface DeviceTreeSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FdtSpecId'
+       *   display name: 'FdtCoreRef'
        */
-      fdtSpecId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      fdtCoreRef: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +240,39 @@ export interface DeviceTreeSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InterruptControllerType'
+       *   display name: 'InterruptCount'
        */
-      interruptControllerType: $PropertyDef<'string', 'nullable', 'single'>;
+      interruptCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostureId'
+       *   display name: 'IsHotpluggable'
        */
-      postureId: $PropertyDef<'string', 'nullable', 'single'>;
+      isHotpluggable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastGenerated'
+       */
+      lastGenerated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MmioBaseAddress'
+       */
+      mmioBaseAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +288,7 @@ export interface DeviceTreeSpec extends $ObjectTypeDefinition {
     };
     rid: 'ri.DeviceTreeSpec';
     status: 'ACTIVE';
-    titleProperty: 'fdtSpecId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +298,7 @@ export const DeviceTreeSpec = {
   type: 'object',
   apiName: 'DeviceTreeSpec',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'fdtSpecId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DeviceTreeSpec',

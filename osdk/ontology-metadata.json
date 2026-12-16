@@ -1,22 +1,31 @@
 {
   "actionTypes": {
-    "declare-guest-posture": {
-      "apiName": "declare-guest-posture",
-      "description": "Create or update a guest posture declaration specifying TEE mode, boot protocol, and attestation requirements.",
-      "displayName": "Declare Guest Posture",
+    "admit-decision-core": {
+      "apiName": "admit-decision-core",
+      "description": "Run VALIDATE_AND_EXECUTE admission on a decision core, computing the validation digest and marking it admitted.",
+      "displayName": "Admit Decision Core",
       "operations": [
         {
-          "objectTypeApiName": "GuestPosture",
+          "objectTypeApiName": "DecisionCore",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "bootProtocol": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BootProtocol",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "coreName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CoreName",
           "required": true,
           "typeClasses": []
         },
@@ -29,13 +38,13 @@
           "required": true,
           "typeClasses": []
         },
-        "declaredAt": {
+        "decisionDomain": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "DeclaredAt",
-          "required": false,
+          "displayName": "DecisionDomain",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -44,6 +53,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -109,31 +127,49 @@
             }
           }
         },
-        "isAttestationRequired": {
+        "invariantCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "InvariantCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "isAdmitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsAttestationRequired",
-          "required": true,
+          "displayName": "IsAdmitted",
+          "required": false,
           "typeClasses": []
         },
-        "postureId": {
+        "lastAdmitted": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastAdmitted",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostureId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "teeMode": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TeeMode",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -155,45 +191,27 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.declare-guest-posture",
+      "rid": "ri.action.admit-decision-core",
       "status": "ACTIVE"
     },
-    "generate-fdt-spec": {
-      "apiName": "generate-fdt-spec",
-      "description": "Generate or regenerate a flattened device tree specification based on guest posture and boot sequence constraints.",
-      "displayName": "Generate FDT Specification",
+    "declare-guest-posture": {
+      "apiName": "declare-guest-posture",
+      "description": "Create or update a guest posture record with TEE type, security level, and resource allocations.",
+      "displayName": "Declare Guest Posture",
       "operations": [
         {
-          "objectTypeApiName": "DeviceTreeSpec",
+          "objectTypeApiName": "GuestPosture",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "bootSeqId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BootSeqId",
+          "displayName": "CanonicalTargetId",
           "required": false,
-          "typeClasses": []
-        },
-        "compatibleStrings": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CompatibleStrings",
-          "required": true,
-          "typeClasses": []
-        },
-        "cpuCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "CpuCount",
-          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -211,6 +229,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -241,21 +268,224 @@
             }
           }
         },
-        "fdtSpecId": {
+        "governanceStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FdtSpecId",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "guestName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GuestName",
           "required": true,
           "typeClasses": []
         },
-        "generatedAt": {
+        "lastPostureUpdate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "GeneratedAt",
+          "displayName": "LastPostureUpdate",
+          "required": false,
+          "typeClasses": []
+        },
+        "memoryMiB": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "MemoryMiB",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "postureLevel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PostureLevel",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "teeType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TeeType",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "vcpuCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "VcpuCount",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.declare-guest-posture",
+      "status": "ACTIVE"
+    },
+    "generate-fdt-spec": {
+      "apiName": "generate-fdt-spec",
+      "description": "Generate or regenerate a flattened device tree specification from the FDT core decision.",
+      "displayName": "Generate FDT Spec",
+      "operations": [
+        {
+          "objectTypeApiName": "DeviceTreeSpec",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "compatibleString": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CompatibleString",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "fdtCoreRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FdtCoreRef",
           "required": false,
           "typeClasses": []
         },
@@ -294,21 +524,57 @@
             }
           }
         },
-        "interruptControllerType": {
+        "interruptCount": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "InterruptControllerType",
+          "displayName": "InterruptCount",
           "required": true,
           "typeClasses": []
         },
-        "postureId": {
+        "isHotpluggable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsHotpluggable",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastGenerated": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastGenerated",
+          "required": false,
+          "typeClasses": []
+        },
+        "mmioBaseAddress": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostureId",
+          "displayName": "MmioBaseAddress",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -336,7 +602,7 @@
     },
     "register-exit-handler": {
       "apiName": "register-exit-handler",
-      "description": "Register a new exit dispatch rule for a specific VM exit type with defined priority and blocking behavior.",
+      "description": "Register a new MMIO or HVC exit handler for a guest posture, binding it to an exit core KIR.",
       "displayName": "Register Exit Handler",
       "operations": [
         {
@@ -345,6 +611,24 @@
         }
       ],
       "parameters": {
+        "avgLatencyUs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AvgLatencyUs",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -354,21 +638,21 @@
           "required": true,
           "typeClasses": []
         },
-        "dispatchPriority": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "DispatchPriority",
-          "required": true,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -399,12 +683,21 @@
             }
           }
         },
-        "exitType": {
+        "exitCoreRef": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ExitType",
+          "displayName": "ExitCoreRef",
+          "required": true,
+          "typeClasses": []
+        },
+        "exitReason": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExitReason",
           "required": true,
           "typeClasses": []
         },
@@ -443,12 +736,12 @@
             }
           }
         },
-        "handlerId": {
+        "handlerFunction": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "HandlerId",
+          "displayName": "HandlerFunction",
           "required": true,
           "typeClasses": []
         },
@@ -458,24 +751,33 @@
           },
           "description": "",
           "displayName": "IsBlocking",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "lastModifiedAt": {
+        "lastRegistered": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModifiedAt",
+          "displayName": "LastRegistered",
           "required": false,
           "typeClasses": []
         },
-        "postureId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostureId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +805,7 @@
     },
     "update-boot-sequence": {
       "apiName": "update-boot-sequence",
-      "description": "Modify the PSCI method, entry point offset, or warm/cold boot flag for an existing boot sequence.",
+      "description": "Modify the ordering, timeout, or mandatory flag of a boot stage in the guest boot pipeline.",
       "displayName": "Update Boot Sequence",
       "operations": [
         {
@@ -512,13 +814,22 @@
         }
       ],
       "parameters": {
-        "bootSeqId": {
+        "arm64BootCoreRef": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BootSeqId",
+          "displayName": "Arm64BootCoreRef",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -539,12 +850,12 @@
           "required": true,
           "typeClasses": []
         },
-        "entryPointOffset": {
+        "entityId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "EntryPointOffset",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -610,40 +921,67 @@
             }
           }
         },
-        "isWarmBoot": {
+        "isMandatory": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsWarmBoot",
-          "required": true,
+          "displayName": "IsMandatory",
+          "required": false,
           "typeClasses": []
         },
-        "lastUpdatedAt": {
+        "lastModified": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastUpdatedAt",
+          "displayName": "LastModified",
           "required": false,
           "typeClasses": []
         },
-        "postureId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostureId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "psciMethod": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PsciMethod",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sequenceOrder": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SequenceOrder",
           "required": true,
+          "typeClasses": []
+        },
+        "stageName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StageName",
+          "required": true,
+          "typeClasses": []
+        },
+        "timeoutMs": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TimeoutMs",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +1008,7 @@
     },
     "verify-kir-freshness": {
       "apiName": "verify-kir-freshness",
-      "description": "Recompute the checksum of the shipped KIR artifact and compare against the stored checksum to confirm it matches the current Kotoba source.",
+      "description": "Recompute the SHA-256 digest of a compiled KIR artifact and compare against its source to confirm freshness.",
       "displayName": "Verify KIR Freshness",
       "operations": [
         {
@@ -679,30 +1017,21 @@
         }
       ],
       "parameters": {
-        "artifactId": {
+        "artifactName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
+          "displayName": "ArtifactName",
           "required": true,
           "typeClasses": []
         },
-        "checksum": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Checksum",
-          "required": true,
-          "typeClasses": []
-        },
-        "coreId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CoreId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -721,6 +1050,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -786,21 +1124,66 @@
             }
           }
         },
-        "isVerified": {
+        "isFresh": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsVerified",
-          "required": true,
+          "displayName": "IsFresh",
+          "required": false,
           "typeClasses": []
         },
-        "sourceCoreId": {
+        "kirEdnPath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceCoreId",
+          "displayName": "KirEdnPath",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastVerified": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastVerified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sha256Digest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Sha256Digest",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceKotobaPath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceKotobaPath",
           "required": true,
           "typeClasses": []
         },
@@ -821,15 +1204,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verifiedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "VerifiedAt",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-kir-freshness",
@@ -838,117 +1212,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-vmm under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BootSequence": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,19 +1323,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingPosture",
+          "apiName": "guestPosture",
           "cardinality": "ONE",
-          "displayName": "governingPosture",
-          "foreignKeyPropertyApiName": "postureId",
-          "linkTypeRid": "ri.GuestPosture.posture-governs-boot.BootSequence",
+          "displayName": "guestPosture",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GuestPosture.guest-posture-has-boot-sequence.BootSequence",
           "objectTypeApiName": "GuestPosture",
           "status": "ACTIVE"
         },
         {
-          "apiName": "referencedFdtSpecs",
+          "apiName": "deviceTreeSpecs",
           "cardinality": "MANY",
-          "displayName": "referencedFdtSpecs",
-          "linkTypeRid": "ri.BootSequence.boot-seq-uses-fdt.DeviceTreeSpec",
+          "displayName": "deviceTreeSpecs",
+          "linkTypeRid": "ri.BootSequence.boot-sequence-uses-device-tree-spec.DeviceTreeSpec",
           "objectTypeApiName": "DeviceTreeSpec",
           "status": "ACTIVE"
         }
@@ -978,7 +1344,7 @@
         "aliases": [],
         "apiName": "BootSequence",
         "datasources": [],
-        "description": "An ordered sequence of boot decisions for bringing up a foreign guest on AArch64, including PSCI and HVC coordination.",
+        "description": "An ordered specification of how a guest kernel image, devicetree, and initrd are loaded and handed off to the VMM.",
         "displayName": "Boot Sequence",
         "icon": {
           "color": "#2D72D2",
@@ -986,14 +1352,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "bootSeqId",
+        "primaryKey": "entityId",
         "properties": {
-          "bootSeqId": {
+          "arm64BootCoreRef": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BootSeqId",
-            "rid": "ri.BootSequence.bootSeqId",
+            "displayName": "Arm64BootCoreRef",
+            "rid": "ri.BootSequence.arm64BootCoreRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BootSequence.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1024,12 +1402,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryPointOffset": {
+          "entityId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "EntryPointOffset",
-            "rid": "ri.BootSequence.entryPointOffset",
+            "displayName": "EntityId",
+            "rid": "ri.BootSequence.entityId",
             "status": {
               "type": "active"
             },
@@ -1060,48 +1438,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isWarmBoot": {
+          "isMandatory": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsWarmBoot",
-            "rid": "ri.BootSequence.isWarmBoot",
+            "displayName": "IsMandatory",
+            "rid": "ri.BootSequence.isMandatory",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdatedAt": {
+          "lastModified": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastUpdatedAt",
-            "rid": "ri.BootSequence.lastUpdatedAt",
+            "displayName": "LastModified",
+            "rid": "ri.BootSequence.lastModified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postureId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostureId",
-            "rid": "ri.BootSequence.postureId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BootSequence.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "psciMethod": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PsciMethod",
-            "rid": "ri.BootSequence.psciMethod",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BootSequence.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sequenceOrder": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SequenceOrder",
+            "rid": "ri.BootSequence.sequenceOrder",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stageName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StageName",
+            "rid": "ri.BootSequence.stageName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "timeoutMs": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TimeoutMs",
+            "rid": "ri.BootSequence.timeoutMs",
             "status": {
               "type": "active"
             },
@@ -1135,14 +1549,14 @@
         },
         "rid": "ri.BootSequence",
         "status": "ACTIVE",
-        "titleProperty": "bootSeqId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "DecisionCore": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,10 +1565,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedArtifacts",
+          "apiName": "oracleArtifacts",
           "cardinality": "MANY",
-          "displayName": "producedArtifacts",
-          "linkTypeRid": "ri.DecisionCore.core-produces-artifact.OracleArtifact",
+          "displayName": "oracleArtifacts",
+          "linkTypeRid": "ri.DecisionCore.decision-core-backs-oracle-artifact.OracleArtifact",
           "objectTypeApiName": "OracleArtifact",
           "status": "ACTIVE"
         }
@@ -1163,7 +1577,7 @@
         "aliases": [],
         "apiName": "DecisionCore",
         "datasources": [],
-        "description": "A Kotoba source module that encodes a specific VMM decision domain (boot, exit, fdt, tee) and compiles to a KIR artifact.",
+        "description": "A Kotoba S-form decision specification that governs a VMM behavior — the answer the monitor asks for when a guest triggers a condition.",
         "displayName": "Decision Core",
         "icon": {
           "color": "#2D72D2",
@@ -1171,14 +1585,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "coreId",
+        "primaryKey": "entityId",
         "properties": {
-          "coreId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CoreId",
-            "rid": "ri.DecisionCore.coreId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DecisionCore.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "coreName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CoreName",
+            "rid": "ri.DecisionCore.coreName",
             "status": {
               "type": "active"
             },
@@ -1197,12 +1623,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "decisionDomain": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DecisionDomain",
+            "rid": "ri.DecisionCore.decisionDomain",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.DecisionCore.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.DecisionCore.entityId",
             "status": {
               "type": "active"
             },
@@ -1233,48 +1683,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFresh": {
+          "invariantCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "InvariantCount",
+            "rid": "ri.DecisionCore.invariantCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isAdmitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsFresh",
-            "rid": "ri.DecisionCore.isFresh",
+            "displayName": "IsAdmitted",
+            "rid": "ri.DecisionCore.isAdmitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "kirArtifactPath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "KirArtifactPath",
-            "rid": "ri.DecisionCore.kirArtifactPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastCompiledAt": {
+          "lastAdmitted": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastCompiledAt",
-            "rid": "ri.DecisionCore.lastCompiledAt",
+            "displayName": "LastAdmitted",
+            "rid": "ri.DecisionCore.lastAdmitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourcePath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourcePath",
-            "rid": "ri.DecisionCore.sourcePath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DecisionCore.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DecisionCore.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1308,14 +1770,14 @@
         },
         "rid": "ri.DecisionCore",
         "status": "ACTIVE",
-        "titleProperty": "coreId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "DeviceTreeSpec": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1324,21 +1786,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "referencingBootSequences",
+          "apiName": "bootSequence",
           "cardinality": "ONE",
-          "displayName": "referencingBootSequences",
-          "foreignKeyPropertyApiName": "bootSeqId",
-          "linkTypeRid": "ri.BootSequence.boot-seq-uses-fdt.DeviceTreeSpec",
+          "displayName": "bootSequence",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BootSequence.boot-sequence-uses-device-tree-spec.DeviceTreeSpec",
           "objectTypeApiName": "BootSequence",
           "status": "ACTIVE"
         },
         {
-          "apiName": "constrainingPosture",
-          "cardinality": "ONE",
-          "displayName": "constrainingPosture",
-          "foreignKeyPropertyApiName": "postureId",
-          "linkTypeRid": "ri.GuestPosture.fdt-spec-constrained-by-posture.DeviceTreeSpec",
-          "objectTypeApiName": "GuestPosture",
+          "apiName": "oracleArtifacts",
+          "cardinality": "MANY",
+          "displayName": "oracleArtifacts",
+          "linkTypeRid": "ri.DeviceTreeSpec.device-tree-spec-uses-oracle-artifact.OracleArtifact",
+          "objectTypeApiName": "OracleArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1346,7 +1807,7 @@
         "aliases": [],
         "apiName": "DeviceTreeSpec",
         "datasources": [],
-        "description": "A specification for the flattened device tree (FDT) passed to a foreign guest at boot time.",
+        "description": "A flattened device tree (FDT) specification describing MMIO regions, virtio-mmio devices, and interrupt routing for a guest.",
         "displayName": "Device Tree Specification",
         "icon": {
           "color": "#2D72D2",
@@ -1354,38 +1815,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "fdtSpecId",
+        "primaryKey": "entityId",
         "properties": {
-          "bootSeqId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BootSeqId",
-            "rid": "ri.DeviceTreeSpec.bootSeqId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeviceTreeSpec.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "compatibleStrings": {
+          "compatibleString": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CompatibleStrings",
-            "rid": "ri.DeviceTreeSpec.compatibleStrings",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "cpuCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "CpuCount",
-            "rid": "ri.DeviceTreeSpec.cpuCount",
+            "displayName": "CompatibleString",
+            "rid": "ri.DeviceTreeSpec.compatibleString",
             "status": {
               "type": "active"
             },
@@ -1416,6 +1865,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.DeviceTreeSpec.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1428,24 +1889,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fdtSpecId": {
+          "fdtCoreRef": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FdtSpecId",
-            "rid": "ri.DeviceTreeSpec.fdtSpecId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "generatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "GeneratedAt",
-            "rid": "ri.DeviceTreeSpec.generatedAt",
+            "displayName": "FdtCoreRef",
+            "rid": "ri.DeviceTreeSpec.fdtCoreRef",
             "status": {
               "type": "active"
             },
@@ -1464,24 +1913,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "interruptControllerType": {
+          "interruptCount": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "InterruptControllerType",
-            "rid": "ri.DeviceTreeSpec.interruptControllerType",
+            "displayName": "InterruptCount",
+            "rid": "ri.DeviceTreeSpec.interruptCount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postureId": {
+          "isHotpluggable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsHotpluggable",
+            "rid": "ri.DeviceTreeSpec.isHotpluggable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastGenerated": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastGenerated",
+            "rid": "ri.DeviceTreeSpec.lastGenerated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "mmioBaseAddress": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostureId",
-            "rid": "ri.DeviceTreeSpec.postureId",
+            "displayName": "MmioBaseAddress",
+            "rid": "ri.DeviceTreeSpec.mmioBaseAddress",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeviceTreeSpec.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeviceTreeSpec.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1515,14 +2012,14 @@
         },
         "rid": "ri.DeviceTreeSpec",
         "status": "ACTIVE",
-        "titleProperty": "fdtSpecId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ExitHandler": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1531,11 +2028,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "boundPosture",
+          "apiName": "guestPosture",
           "cardinality": "ONE",
-          "displayName": "boundPosture",
-          "foreignKeyPropertyApiName": "postureId",
-          "linkTypeRid": "ri.GuestPosture.exit-handler-bound-to-posture.ExitHandler",
+          "displayName": "guestPosture",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GuestPosture.guest-posture-has-exit-handlers.ExitHandler",
           "objectTypeApiName": "GuestPosture",
           "status": "ACTIVE"
         }
@@ -1544,7 +2041,7 @@
         "aliases": [],
         "apiName": "ExitHandler",
         "datasources": [],
-        "description": "A decision rule governing how a specific MMIO or hypercall exit from a guest is dispatched and handled by the monitor.",
+        "description": "A registered handler for a specific MMIO or HVC exit reason, defining how the VMM services a guest trap.",
         "displayName": "Exit Handler",
         "icon": {
           "color": "#2D72D2",
@@ -1552,26 +2049,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "handlerId",
+        "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "avgLatencyUs": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.ExitHandler.createdAt",
+            "displayName": "AvgLatencyUs",
+            "rid": "ri.ExitHandler.avgLatencyUs",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dispatchPriority": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "DispatchPriority",
-            "rid": "ri.ExitHandler.dispatchPriority",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ExitHandler.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ExitHandler.createdAt",
             "status": {
               "type": "active"
             },
@@ -1590,6 +2099,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ExitHandler.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1602,12 +2123,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "exitType": {
+          "exitCoreRef": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExitType",
-            "rid": "ri.ExitHandler.exitType",
+            "displayName": "ExitCoreRef",
+            "rid": "ri.ExitHandler.exitCoreRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "exitReason": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExitReason",
+            "rid": "ri.ExitHandler.exitReason",
             "status": {
               "type": "active"
             },
@@ -1626,12 +2159,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "handlerId": {
+          "handlerFunction": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "HandlerId",
-            "rid": "ri.ExitHandler.handlerId",
+            "displayName": "HandlerFunction",
+            "rid": "ri.ExitHandler.handlerFunction",
             "status": {
               "type": "active"
             },
@@ -1650,24 +2183,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModifiedAt": {
+          "lastRegistered": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModifiedAt",
-            "rid": "ri.ExitHandler.lastModifiedAt",
+            "displayName": "LastRegistered",
+            "rid": "ri.ExitHandler.lastRegistered",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postureId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostureId",
-            "rid": "ri.ExitHandler.postureId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ExitHandler.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ExitHandler.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1701,14 +2246,14 @@
         },
         "rid": "ri.ExitHandler",
         "status": "ACTIVE",
-        "titleProperty": "handlerId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "GuestPosture": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1717,27 +2262,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedBootSequences",
+          "apiName": "bootSequences",
           "cardinality": "MANY",
-          "displayName": "governedBootSequences",
-          "linkTypeRid": "ri.GuestPosture.posture-governs-boot.BootSequence",
+          "displayName": "bootSequences",
+          "linkTypeRid": "ri.GuestPosture.guest-posture-has-boot-sequence.BootSequence",
           "objectTypeApiName": "BootSequence",
           "status": "ACTIVE"
         },
         {
-          "apiName": "boundExitHandlers",
+          "apiName": "exitHandlers",
           "cardinality": "MANY",
-          "displayName": "boundExitHandlers",
-          "linkTypeRid": "ri.GuestPosture.exit-handler-bound-to-posture.ExitHandler",
+          "displayName": "exitHandlers",
+          "linkTypeRid": "ri.GuestPosture.guest-posture-has-exit-handlers.ExitHandler",
           "objectTypeApiName": "ExitHandler",
           "status": "ACTIVE"
         },
         {
-          "apiName": "constrainedFdtSpecs",
-          "cardinality": "MANY",
-          "displayName": "constrainedFdtSpecs",
-          "linkTypeRid": "ri.GuestPosture.fdt-spec-constrained-by-posture.DeviceTreeSpec",
-          "objectTypeApiName": "DeviceTreeSpec",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.vmm-decision-cores-to-repository-anchor.GuestPosture",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.vmm-decision-cores-to-canonical-parent.GuestPosture",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1745,7 +2300,7 @@
         "aliases": [],
         "apiName": "GuestPosture",
         "datasources": [],
-        "description": "A declared security and execution posture for a foreign guest, including TEE attestation requirements and boot constraints.",
+        "description": "A declared security posture for a foreign guest OS running under the VMM, encoding TDX/SEV-SNP/ARM-CCA trust boundaries.",
         "displayName": "Guest Posture",
         "icon": {
           "color": "#2D72D2",
@@ -1753,14 +2308,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "postureId",
+        "primaryKey": "entityId",
         "properties": {
-          "bootProtocol": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BootProtocol",
-            "rid": "ri.GuestPosture.bootProtocol",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GuestPosture.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1779,24 +2334,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "declaredAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DeclaredAt",
-            "rid": "ri.GuestPosture.declaredAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.GuestPosture.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.GuestPosture.entityId",
             "status": {
               "type": "active"
             },
@@ -1827,36 +2382,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAttestationRequired": {
+          "guestName": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsAttestationRequired",
-            "rid": "ri.GuestPosture.isAttestationRequired",
+            "displayName": "GuestName",
+            "rid": "ri.GuestPosture.guestName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postureId": {
+          "lastPostureUpdate": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "PostureId",
-            "rid": "ri.GuestPosture.postureId",
+            "displayName": "LastPostureUpdate",
+            "rid": "ri.GuestPosture.lastPostureUpdate",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "teeMode": {
+          "memoryMiB": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "MemoryMiB",
+            "rid": "ri.GuestPosture.memoryMiB",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TeeMode",
-            "rid": "ri.GuestPosture.teeMode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GuestPosture.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "postureLevel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PostureLevel",
+            "rid": "ri.GuestPosture.postureLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GuestPosture.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "teeType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TeeType",
+            "rid": "ri.GuestPosture.teeType",
             "status": {
               "type": "active"
             },
@@ -1886,18 +2489,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "vcpuCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "VcpuCount",
+            "rid": "ri.GuestPosture.vcpuCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.GuestPosture",
         "status": "ACTIVE",
-        "titleProperty": "postureId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "OracleArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1906,12 +2521,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceCore",
+          "apiName": "decisionCore",
           "cardinality": "ONE",
-          "displayName": "sourceCore",
-          "foreignKeyPropertyApiName": "coreId",
-          "linkTypeRid": "ri.DecisionCore.core-produces-artifact.OracleArtifact",
+          "displayName": "decisionCore",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DecisionCore.decision-core-backs-oracle-artifact.OracleArtifact",
           "objectTypeApiName": "DecisionCore",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "deviceTreeSpec",
+          "cardinality": "ONE",
+          "displayName": "deviceTreeSpec",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DeviceTreeSpec.device-tree-spec-uses-oracle-artifact.OracleArtifact",
+          "objectTypeApiName": "DeviceTreeSpec",
           "status": "ACTIVE"
         }
       ],
@@ -1919,7 +2543,7 @@
         "aliases": [],
         "apiName": "OracleArtifact",
         "datasources": [],
-        "description": "A precompiled KIR EDN artifact shipped in resources/vmm/oracle, verified for freshness against its Kotoba source.",
+        "description": "A precompiled KIR (Kotoba Intermediate Representation) artifact shipped in resources/vmm/oracle, verified for freshness against its Kotoba source.",
         "displayName": "Oracle Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1927,38 +2551,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "artifactId",
+        "primaryKey": "entityId",
         "properties": {
-          "artifactId": {
+          "artifactName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.OracleArtifact.artifactId",
+            "displayName": "ArtifactName",
+            "rid": "ri.OracleArtifact.artifactName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "checksum": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Checksum",
-            "rid": "ri.OracleArtifact.checksum",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "coreId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CoreId",
-            "rid": "ri.OracleArtifact.coreId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OracleArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1989,6 +2601,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OracleArtifact.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2013,24 +2637,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isFresh": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.OracleArtifact.isVerified",
+            "displayName": "IsFresh",
+            "rid": "ri.OracleArtifact.isFresh",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceCoreId": {
+          "kirEdnPath": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceCoreId",
-            "rid": "ri.OracleArtifact.sourceCoreId",
+            "displayName": "KirEdnPath",
+            "rid": "ri.OracleArtifact.kirEdnPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastVerified": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastVerified",
+            "rid": "ri.OracleArtifact.lastVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OracleArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OracleArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sha256Digest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Sha256Digest",
+            "rid": "ri.OracleArtifact.sha256Digest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceKotobaPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceKotobaPath",
+            "rid": "ri.OracleArtifact.sourceKotobaPath",
             "status": {
               "type": "active"
             },
@@ -2060,13 +2744,70 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verifiedAt": {
+          }
+        },
+        "rid": "ri.OracleArtifact",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "vmmDecisionCoresGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "vmmDecisionCoresGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.vmm-decision-cores-to-repository-anchor.GuestPosture",
+          "objectTypeApiName": "GuestPosture",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "VerifiedAt",
-            "rid": "ri.OracleArtifact.verifiedAt",
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
             "status": {
               "type": "active"
             },
@@ -2074,59 +2815,112 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.OracleArtifact",
+        "rid": "ri.gov.RepositoryAnchor",
         "status": "ACTIVE",
-        "titleProperty": "artifactId"
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "vmmDecisionCoresDomainItems",
+          "cardinality": "MANY",
+          "displayName": "vmmDecisionCoresDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.vmm-decision-cores-to-canonical-parent.GuestPosture",
+          "objectTypeApiName": "GuestPosture",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiVmm",
-    "description": "Ontology for the Kotoba decision cores that govern foreign-guest virtual machine monitor behavior, covering boot, exit dispatch, devicetree, and TEE posture management.",
+    "description": "Ontology for virtual machine monitor decision artifacts — guest postures, boot sequences, device tree specs, exit handlers, and oracle artifacts governed by Kotoba S-form specifications.",
     "displayName": "VMM Decision Cores",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vmm-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

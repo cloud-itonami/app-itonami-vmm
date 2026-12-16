@@ -1,3 +1,4 @@
+export { admitDecisionCore } from './actions/admitDecisionCore.js';
 export { declareGuestPosture } from './actions/declareGuestPosture.js';
 export { generateFdtSpec } from './actions/generateFdtSpec.js';
 export { registerExitHandler } from './actions/registerExitHandler.js';

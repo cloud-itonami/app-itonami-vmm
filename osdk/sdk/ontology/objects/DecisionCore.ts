@@ -17,29 +17,39 @@ import type {
 
 export namespace DecisionCore {
   export type PropertyKeys =
-    | 'coreId'
+    | 'canonicalTargetId'
+    | 'coreName'
     | 'createdAt'
+    | 'decisionDomain'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFresh'
-    | 'kirArtifactPath'
-    | 'lastCompiledAt'
-    | 'sourcePath'
+    | 'invariantCount'
+    | 'isAdmitted'
+    | 'lastAdmitted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producedArtifacts: OracleArtifact.ObjectSet;
+    readonly oracleArtifacts: OracleArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CoreId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coreId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoreName'
+     */
+    readonly coreName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +59,21 @@ export namespace DecisionCore {
     /**
      *   property status: active
      *
+     *   display name: 'DecisionDomain'
+     */
+    readonly decisionDomain: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -67,27 +89,33 @@ export namespace DecisionCore {
     /**
      *   property status: active
      *
-     *   display name: 'IsFresh'
+     *   display name: 'InvariantCount'
      */
-    readonly isFresh: $PropType['boolean'] | undefined;
+    readonly invariantCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'KirArtifactPath'
+     *   display name: 'IsAdmitted'
      */
-    readonly kirArtifactPath: $PropType['string'] | undefined;
+    readonly isAdmitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCompiledAt'
+     *   display name: 'LastAdmitted'
      */
-    readonly lastCompiledAt: $PropType['timestamp'] | undefined;
+    readonly lastAdmitted: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourcePath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourcePath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +149,16 @@ export interface DecisionCore extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DecisionCore';
-  primaryKeyApiName: 'coreId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DecisionCore.ObjectSet;
     props: DecisionCore.Props;
     linksType: DecisionCore.Links;
     strictProps: DecisionCore.StrictProps;
-    requiredProps: 'coreId';
+    requiredProps: 'entityId';
     apiName: 'DecisionCore';
-    description: 'A Kotoba source module that encodes a specific VMM decision domain (boot, exit, fdt, tee) and compiles to a KIR artifact.';
+    description: 'A Kotoba S-form decision specification that governs a VMM behavior — the answer the monitor asks for when a guest triggers a condition.';
     displayName: 'Decision Core';
     icon: {
       type: 'blueprint';
@@ -139,24 +167,30 @@ export interface DecisionCore extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producedArtifacts: $ObjectMetadata.Link<OracleArtifact, true>;
+      oracleArtifacts: $ObjectMetadata.Link<OracleArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'coreId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CoreId'
+       *   display name: 'CanonicalTargetId'
        */
-      coreId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoreName'
+       */
+      coreName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +200,21 @@ export interface DecisionCore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DecisionDomain'
+       */
+      decisionDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +230,33 @@ export interface DecisionCore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFresh'
+       *   display name: 'InvariantCount'
        */
-      isFresh: $PropertyDef<'boolean', 'nullable', 'single'>;
+      invariantCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'KirArtifactPath'
+       *   display name: 'IsAdmitted'
        */
-      kirArtifactPath: $PropertyDef<'string', 'nullable', 'single'>;
+      isAdmitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCompiledAt'
+       *   display name: 'LastAdmitted'
        */
-      lastCompiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastAdmitted: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourcePath'
+       *   display name: 'OntologyVerificationState'
        */
-      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface DecisionCore extends $ObjectTypeDefinition {
     };
     rid: 'ri.DecisionCore';
     status: 'ACTIVE';
-    titleProperty: 'coreId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const DecisionCore = {
   type: 'object',
   apiName: 'DecisionCore',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'coreId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DecisionCore',
