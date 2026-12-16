@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,145 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-vmm under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objDecisionCore = defineObject({
-  apiName: "DecisionCore",
-  displayName: "Decision Core",
-  pluralDisplayName: "Decision Cores",
-  description: "A Kotoba source module that encodes a specific VMM decision domain (boot, exit, fdt, tee) and compiles to a KIR artifact.",
-  primaryKeyPropertyApiName: "coreId",
-  titlePropertyApiName: "coreId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    coreId: str(),
-    sourcePath: str(),
-    kirArtifactPath: str(),
-    lastCompiledAt: ts(),
-    isFresh: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objGuestPosture = defineObject({
   apiName: "GuestPosture",
   displayName: "Guest Posture",
   pluralDisplayName: "Guest Postures",
-  description: "A declared security and execution posture for a foreign guest, including TEE attestation requirements and boot constraints.",
-  primaryKeyPropertyApiName: "postureId",
-  titlePropertyApiName: "postureId",
+  description: "A declared security posture for a foreign guest OS running under the VMM, encoding TDX/SEV-SNP/ARM-CCA trust boundaries.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    postureId: str(),
-    teeMode: str(),
-    bootProtocol: str(),
-    isAttestationRequired: bool(),
-    declaredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objExitHandler = defineObject({
-  apiName: "ExitHandler",
-  displayName: "Exit Handler",
-  pluralDisplayName: "Exit Handlers",
-  description: "A decision rule governing how a specific MMIO or hypercall exit from a guest is dispatched and handled by the monitor.",
-  primaryKeyPropertyApiName: "handlerId",
-  titlePropertyApiName: "handlerId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    handlerId: str(),
-    exitType: str(),
-    dispatchPriority: int(),
-    isBlocking: bool(),
-    lastModifiedAt: ts(),
-    postureId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDeviceTreeSpec = defineObject({
-  apiName: "DeviceTreeSpec",
-  displayName: "Device Tree Specification",
-  pluralDisplayName: "Device Tree Specifications",
-  description: "A specification for the flattened device tree (FDT) passed to a foreign guest at boot time.",
-  primaryKeyPropertyApiName: "fdtSpecId",
-  titlePropertyApiName: "fdtSpecId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    fdtSpecId: str(),
-    compatibleStrings: str(),
-    interruptControllerType: str(),
-    cpuCount: int(),
-    generatedAt: ts(),
-    bootSeqId: str(),
-    postureId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    guestName: str(),
+    teeType: str(),
+    postureLevel: str(),
+    vcpuCount: int(),
+    memoryMiB: dbl(),
+    lastPostureUpdate: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,21 +156,81 @@ export const objBootSequence = defineObject({
   apiName: "BootSequence",
   displayName: "Boot Sequence",
   pluralDisplayName: "Boot Sequences",
-  description: "An ordered sequence of boot decisions for bringing up a foreign guest on AArch64, including PSCI and HVC coordination.",
-  primaryKeyPropertyApiName: "bootSeqId",
-  titlePropertyApiName: "bootSeqId",
+  description: "An ordered specification of how a guest kernel image, devicetree, and initrd are loaded and handed off to the VMM.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    bootSeqId: str(),
-    psciMethod: str(),
-    entryPointOffset: int(),
-    isWarmBoot: bool(),
-    lastUpdatedAt: ts(),
-    postureId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    sequenceOrder: int(),
+    stageName: str(),
+    arm64BootCoreRef: str(),
+    isMandatory: bool(),
+    timeoutMs: int(),
+    lastModified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDeviceTreeSpec = defineObject({
+  apiName: "DeviceTreeSpec",
+  displayName: "Device Tree Specification",
+  pluralDisplayName: "Device Tree Specifications",
+  description: "A flattened device tree (FDT) specification describing MMIO regions, virtio-mmio devices, and interrupt routing for a guest.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    compatibleString: str(),
+    mmioBaseAddress: str(),
+    interruptCount: int(),
+    fdtCoreRef: str(),
+    isHotpluggable: bool(),
+    lastGenerated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objExitHandler = defineObject({
+  apiName: "ExitHandler",
+  displayName: "Exit Handler",
+  pluralDisplayName: "Exit Handlers",
+  description: "A registered handler for a specific MMIO or HVC exit reason, defining how the VMM services a guest trap.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    exitReason: str(),
+    handlerFunction: str(),
+    exitCoreRef: str(),
+    isBlocking: bool(),
+    avgLatencyUs: dbl(),
+    lastRegistered: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,209 +240,229 @@ export const objOracleArtifact = defineObject({
   apiName: "OracleArtifact",
   displayName: "Oracle Artifact",
   pluralDisplayName: "Oracle Artifacts",
-  description: "A precompiled KIR EDN artifact shipped in resources/vmm/oracle, verified for freshness against its Kotoba source.",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
+  description: "A precompiled KIR (Kotoba Intermediate Representation) artifact shipped in resources/vmm/oracle, verified for freshness against its Kotoba source.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    artifactId: str(),
-    sourceCoreId: str(),
-    checksum: str(),
-    isVerified: bool(),
-    verifiedAt: ts(),
-    coreId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    artifactName: str(),
+    sourceKotobaPath: str(),
+    kirEdnPath: str(),
+    sha256Digest: str(),
+    isFresh: bool(),
+    lastVerified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCoreProducesArtifact = defineLink({
-  apiName: "coreProducesArtifact",
-  one: {
-    object: objDecisionCore,
-    metadata: {
-      apiName: "producedArtifacts",
-      displayName: "producedArtifacts",
-      pluralDisplayName: "producedArtifacts",
-      visibility: "NORMAL",
-    },
+export const objDecisionCore = defineObject({
+  apiName: "DecisionCore",
+  displayName: "Decision Core",
+  pluralDisplayName: "Decision Cores",
+  description: "A Kotoba S-form decision specification that governs a VMM behavior — the answer the monitor asks for when a guest triggers a condition.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    coreName: str(),
+    decisionDomain: str(),
+    invariantCount: int(),
+    isAdmitted: bool(),
+    lastAdmitted: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objOracleArtifact,
-    metadata: {
-      apiName: "sourceCore",
-      displayName: "sourceCore",
-      pluralDisplayName: "sourceCore",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "coreId",
 });
 
-export const linkPostureGovernsBoot = defineLink({
-  apiName: "postureGovernsBoot",
+export const linkGuestPostureHasBootSequence = defineLink({
+  apiName: "guestPostureHasBootSequence",
   one: {
     object: objGuestPosture,
     metadata: {
-      apiName: "governedBootSequences",
-      displayName: "governedBootSequences",
-      pluralDisplayName: "governedBootSequences",
+      apiName: "bootSequences",
+      displayName: "bootSequences",
+      pluralDisplayName: "bootSequences",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objBootSequence,
     metadata: {
-      apiName: "governingPosture",
-      displayName: "governingPosture",
-      pluralDisplayName: "governingPosture",
+      apiName: "guestPosture",
+      displayName: "guestPosture",
+      pluralDisplayName: "guestPosture",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "postureId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkBootSeqUsesFdt = defineLink({
-  apiName: "bootSeqUsesFdt",
+export const linkBootSequenceUsesDeviceTreeSpec = defineLink({
+  apiName: "bootSequenceUsesDeviceTreeSpec",
   one: {
     object: objBootSequence,
     metadata: {
-      apiName: "referencedFdtSpecs",
-      displayName: "referencedFdtSpecs",
-      pluralDisplayName: "referencedFdtSpecs",
+      apiName: "deviceTreeSpecs",
+      displayName: "deviceTreeSpecs",
+      pluralDisplayName: "deviceTreeSpecs",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDeviceTreeSpec,
     metadata: {
-      apiName: "referencingBootSequences",
-      displayName: "referencingBootSequences",
-      pluralDisplayName: "referencingBootSequences",
+      apiName: "bootSequence",
+      displayName: "bootSequence",
+      pluralDisplayName: "bootSequence",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "bootSeqId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkExitHandlerBoundToPosture = defineLink({
-  apiName: "exitHandlerBoundToPosture",
+export const linkGuestPostureHasExitHandlers = defineLink({
+  apiName: "guestPostureHasExitHandlers",
   one: {
     object: objGuestPosture,
     metadata: {
-      apiName: "boundExitHandlers",
-      displayName: "boundExitHandlers",
-      pluralDisplayName: "boundExitHandlers",
+      apiName: "exitHandlers",
+      displayName: "exitHandlers",
+      pluralDisplayName: "exitHandlers",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objExitHandler,
     metadata: {
-      apiName: "boundPosture",
-      displayName: "boundPosture",
-      pluralDisplayName: "boundPosture",
+      apiName: "guestPosture",
+      displayName: "guestPosture",
+      pluralDisplayName: "guestPosture",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "postureId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkFdtSpecConstrainedByPosture = defineLink({
-  apiName: "fdtSpecConstrainedByPosture",
+export const linkDecisionCoreBacksOracleArtifact = defineLink({
+  apiName: "decisionCoreBacksOracleArtifact",
   one: {
-    object: objGuestPosture,
+    object: objDecisionCore,
     metadata: {
-      apiName: "constrainedFdtSpecs",
-      displayName: "constrainedFdtSpecs",
-      pluralDisplayName: "constrainedFdtSpecs",
+      apiName: "oracleArtifacts",
+      displayName: "oracleArtifacts",
+      pluralDisplayName: "oracleArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDeviceTreeSpec,
+    object: objOracleArtifact,
     metadata: {
-      apiName: "constrainingPosture",
-      displayName: "constrainingPosture",
-      pluralDisplayName: "constrainingPosture",
+      apiName: "decisionCore",
+      displayName: "decisionCore",
+      pluralDisplayName: "decisionCore",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "postureId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionVerifyKirFreshness = defineCreateObjectAction({
-  objectType: objOracleArtifact,
-  apiName: "verify-kir-freshness",
-  displayName: "Verify KIR Freshness",
-  description: "Recompute the checksum of the shipped KIR artifact and compare against the stored checksum to confirm it matches the current Kotoba source.",
-  status: "active",
-  parameterConfiguration: {
-    artifactId: reqStr(),
-    sourceCoreId: reqStr(),
-    checksum: reqStr(),
-    isVerified: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkDeviceTreeSpecUsesOracleArtifact = defineLink({
+  apiName: "deviceTreeSpecUsesOracleArtifact",
+  one: {
+    object: objDeviceTreeSpec,
+    metadata: {
+      apiName: "oracleArtifacts",
+      displayName: "oracleArtifacts",
+      pluralDisplayName: "oracleArtifacts",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objOracleArtifact,
+    metadata: {
+      apiName: "deviceTreeSpec",
+      displayName: "deviceTreeSpec",
+      pluralDisplayName: "deviceTreeSpec",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "vmmDecisionCoresToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "vmmDecisionCoresGovernedRecords",
+      displayName: "vmmDecisionCoresGovernedRecords",
+      pluralDisplayName: "vmmDecisionCoresGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGuestPosture,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "vmmDecisionCoresToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "vmmDecisionCoresDomainItems",
+      displayName: "vmmDecisionCoresDomainItems",
+      pluralDisplayName: "vmmDecisionCoresDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGuestPosture,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionDeclareGuestPosture = defineCreateObjectAction({
   objectType: objGuestPosture,
   apiName: "declare-guest-posture",
   displayName: "Declare Guest Posture",
-  description: "Create or update a guest posture declaration specifying TEE mode, boot protocol, and attestation requirements.",
+  description: "Create or update a guest posture record with TEE type, security level, and resource allocations.",
   status: "active",
   parameterConfiguration: {
-    postureId: reqStr(),
-    teeMode: reqStr(),
-    bootProtocol: reqStr(),
-    isAttestationRequired: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterExitHandler = defineCreateObjectAction({
-  objectType: objExitHandler,
-  apiName: "register-exit-handler",
-  displayName: "Register Exit Handler",
-  description: "Register a new exit dispatch rule for a specific VM exit type with defined priority and blocking behavior.",
-  status: "active",
-  parameterConfiguration: {
-    handlerId: reqStr(),
-    exitType: reqStr(),
-    dispatchPriority: reqInt(),
-    isBlocking: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateFdtSpec = defineCreateObjectAction({
-  objectType: objDeviceTreeSpec,
-  apiName: "generate-fdt-spec",
-  displayName: "Generate FDT Specification",
-  description: "Generate or regenerate a flattened device tree specification based on guest posture and boot sequence constraints.",
-  status: "active",
-  parameterConfiguration: {
-    fdtSpecId: reqStr(),
-    compatibleStrings: reqStr(),
-    interruptControllerType: reqStr(),
-    cpuCount: reqInt(),
+    entityId: reqStr(),
+    guestName: reqStr(),
+    teeType: reqStr(),
+    postureLevel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +475,89 @@ export const actionUpdateBootSequence = defineCreateObjectAction({
   objectType: objBootSequence,
   apiName: "update-boot-sequence",
   displayName: "Update Boot Sequence",
-  description: "Modify the PSCI method, entry point offset, or warm/cold boot flag for an existing boot sequence.",
+  description: "Modify the ordering, timeout, or mandatory flag of a boot stage in the guest boot pipeline.",
   status: "active",
   parameterConfiguration: {
-    bootSeqId: reqStr(),
-    psciMethod: reqStr(),
-    entryPointOffset: reqInt(),
-    isWarmBoot: reqBool(),
+    entityId: reqStr(),
+    sequenceOrder: reqInt(),
+    stageName: reqStr(),
+    arm64BootCoreRef: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterExitHandler = defineCreateObjectAction({
+  objectType: objExitHandler,
+  apiName: "register-exit-handler",
+  displayName: "Register Exit Handler",
+  description: "Register a new MMIO or HVC exit handler for a guest posture, binding it to an exit core KIR.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    exitReason: reqStr(),
+    handlerFunction: reqStr(),
+    exitCoreRef: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateFdtSpec = defineCreateObjectAction({
+  objectType: objDeviceTreeSpec,
+  apiName: "generate-fdt-spec",
+  displayName: "Generate FDT Spec",
+  description: "Generate or regenerate a flattened device tree specification from the FDT core decision.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    compatibleString: reqStr(),
+    mmioBaseAddress: reqStr(),
+    interruptCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyKirFreshness = defineCreateObjectAction({
+  objectType: objOracleArtifact,
+  apiName: "verify-kir-freshness",
+  displayName: "Verify KIR Freshness",
+  description: "Recompute the SHA-256 digest of a compiled KIR artifact and compare against its source to confirm freshness.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactName: reqStr(),
+    sourceKotobaPath: reqStr(),
+    kirEdnPath: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAdmitDecisionCore = defineCreateObjectAction({
+  objectType: objDecisionCore,
+  apiName: "admit-decision-core",
+  displayName: "Admit Decision Core",
+  description: "Run VALIDATE_AND_EXECUTE admission on a decision core, computing the validation digest and marking it admitted.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    coreName: reqStr(),
+    decisionDomain: reqStr(),
+    invariantCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

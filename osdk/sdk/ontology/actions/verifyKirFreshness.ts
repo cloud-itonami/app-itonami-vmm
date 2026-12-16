@@ -11,20 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyKirFreshness {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
+    artifactName: {
+      displayName: 'ArtifactName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    checksum: {
-      displayName: 'Checksum';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    coreId: {
-      displayName: 'CoreId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -41,6 +35,12 @@ export namespace verifyKirFreshness {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,14 +53,44 @@ export namespace verifyKirFreshness {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    isFresh: {
+      displayName: 'IsFresh';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    sourceCoreId: {
-      displayName: 'SourceCoreId';
+    kirEdnPath: {
+      displayName: 'KirEdnPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    lastVerified: {
+      displayName: 'LastVerified';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sha256Digest: {
+      displayName: 'Sha256Digest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceKotobaPath: {
+      displayName: 'SourceKotobaPath';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,47 +107,49 @@ export namespace verifyKirFreshness {
       nullable: false;
       type: 'string';
     };
-    verifiedAt: {
-      displayName: 'VerifiedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Recompute the checksum of the shipped KIR artifact and compare against the stored checksum to confirm it matches the current Kotoba source.
+   * Recompute the SHA-256 digest of a compiled KIR artifact and compare against its source to confirm freshness.
    */
   export interface Params {
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+    readonly artifactName: ActionParam.PrimitiveType<'string'>;
 
-    readonly checksum: ActionParam.PrimitiveType<'string'>;
-
-    readonly coreId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
+    readonly isFresh?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceCoreId: ActionParam.PrimitiveType<'string'>;
+    readonly kirEdnPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly lastVerified?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sha256Digest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceKotobaPath: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recompute the checksum of the shipped KIR artifact and compare against the stored checksum to confirm it matches the current Kotoba source.
+     * Recompute the SHA-256 digest of a compiled KIR artifact and compare against its source to confirm freshness.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyKirFreshness.Params,
@@ -132,29 +164,33 @@ export namespace verifyKirFreshness {
 }
 
 /**
- * Recompute the checksum of the shipped KIR artifact and compare against the stored checksum to confirm it matches the current Kotoba source.
+ * Recompute the SHA-256 digest of a compiled KIR artifact and compare against its source to confirm freshness.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactId
- * @param {ActionParam.PrimitiveType<"string">} checksum
- * @param {ActionParam.PrimitiveType<"string">} [coreId]
+ * @param {ActionParam.PrimitiveType<"string">} artifactName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isVerified
- * @param {ActionParam.PrimitiveType<"string">} sourceCoreId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFresh]
+ * @param {ActionParam.PrimitiveType<"string">} kirEdnPath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sha256Digest]
+ * @param {ActionParam.PrimitiveType<"string">} sourceKotobaPath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface verifyKirFreshness extends ActionDefinition<verifyKirFreshness.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyKirFreshness';
-    description: 'Recompute the checksum of the shipped KIR artifact and compare against the stored checksum to confirm it matches the current Kotoba source.';
+    description: 'Recompute the SHA-256 digest of a compiled KIR artifact and compare against its source to confirm freshness.';
     displayName: 'Verify KIR Freshness';
     modifiedEntities: {
       OracleArtifact: {

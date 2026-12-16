@@ -18,31 +18,41 @@ import type {
 
 export namespace BootSequence {
   export type PropertyKeys =
-    | 'bootSeqId'
+    | 'arm64BootCoreRef'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entryPointOffset'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isWarmBoot'
-    | 'lastUpdatedAt'
-    | 'postureId'
-    | 'psciMethod'
+    | 'isMandatory'
+    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sequenceOrder'
+    | 'stageName'
+    | 'timeoutMs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingPosture: $SingleLinkAccessor<GuestPosture>;
-    readonly referencedFdtSpecs: DeviceTreeSpec.ObjectSet;
+    readonly deviceTreeSpecs: DeviceTreeSpec.ObjectSet;
+    readonly guestPosture: $SingleLinkAccessor<GuestPosture>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BootSeqId'
+     *   display name: 'Arm64BootCoreRef'
      */
-    readonly bootSeqId: $PropType['string'];
+    readonly arm64BootCoreRef: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,9 +68,9 @@ export namespace BootSequence {
     /**
      *   property status: active
      *
-     *   display name: 'EntryPointOffset'
+     *   display name: 'EntityId'
      */
-    readonly entryPointOffset: $PropType['integer'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -76,27 +86,45 @@ export namespace BootSequence {
     /**
      *   property status: active
      *
-     *   display name: 'IsWarmBoot'
+     *   display name: 'IsMandatory'
      */
-    readonly isWarmBoot: $PropType['boolean'] | undefined;
+    readonly isMandatory: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdatedAt'
+     *   display name: 'LastModified'
      */
-    readonly lastUpdatedAt: $PropType['timestamp'] | undefined;
+    readonly lastModified: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostureId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly postureId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PsciMethod'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly psciMethod: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SequenceOrder'
+     */
+    readonly sequenceOrder: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StageName'
+     */
+    readonly stageName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TimeoutMs'
+     */
+    readonly timeoutMs: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +158,16 @@ export interface BootSequence extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'BootSequence';
-  primaryKeyApiName: 'bootSeqId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: BootSequence.ObjectSet;
     props: BootSequence.Props;
     linksType: BootSequence.Links;
     strictProps: BootSequence.StrictProps;
-    requiredProps: 'bootSeqId';
+    requiredProps: 'entityId';
     apiName: 'BootSequence';
-    description: 'An ordered sequence of boot decisions for bringing up a foreign guest on AArch64, including PSCI and HVC coordination.';
+    description: 'An ordered specification of how a guest kernel image, devicetree, and initrd are loaded and handed off to the VMM.';
     displayName: 'Boot Sequence';
     icon: {
       type: 'blueprint';
@@ -148,25 +176,31 @@ export interface BootSequence extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingPosture: $ObjectMetadata.Link<GuestPosture, false>;
-      referencedFdtSpecs: $ObjectMetadata.Link<DeviceTreeSpec, true>;
+      deviceTreeSpecs: $ObjectMetadata.Link<DeviceTreeSpec, true>;
+      guestPosture: $ObjectMetadata.Link<GuestPosture, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'bootSeqId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BootSeqId'
+       *   display name: 'Arm64BootCoreRef'
        */
-      bootSeqId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      arm64BootCoreRef: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,9 +216,9 @@ export interface BootSequence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryPointOffset'
+       *   display name: 'EntityId'
        */
-      entryPointOffset: $PropertyDef<'integer', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +234,45 @@ export interface BootSequence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsWarmBoot'
+       *   display name: 'IsMandatory'
        */
-      isWarmBoot: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isMandatory: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdatedAt'
+       *   display name: 'LastModified'
        */
-      lastUpdatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostureId'
+       *   display name: 'OntologyVerificationState'
        */
-      postureId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PsciMethod'
+       *   display name: 'RepositoryAnchorId'
        */
-      psciMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SequenceOrder'
+       */
+      sequenceOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StageName'
+       */
+      stageName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TimeoutMs'
+       */
+      timeoutMs: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +288,7 @@ export interface BootSequence extends $ObjectTypeDefinition {
     };
     rid: 'ri.BootSequence';
     status: 'ACTIVE';
-    titleProperty: 'bootSeqId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +298,7 @@ export const BootSequence = {
   type: 'object',
   apiName: 'BootSequence',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'bootSeqId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.BootSequence',

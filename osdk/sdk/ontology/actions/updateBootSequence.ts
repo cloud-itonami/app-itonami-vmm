@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateBootSequence {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bootSeqId: {
-      displayName: 'BootSeqId';
+    arm64BootCoreRef: {
+      displayName: 'Arm64BootCoreRef';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,11 +35,11 @@ export namespace updateBootSequence {
       nullable: false;
       type: 'boolean';
     };
-    entryPointOffset: {
-      displayName: 'EntryPointOffset';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,29 +53,47 @@ export namespace updateBootSequence {
       nullable: false;
       type: 'string';
     };
-    isWarmBoot: {
-      displayName: 'IsWarmBoot';
+    isMandatory: {
+      displayName: 'IsMandatory';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    lastUpdatedAt: {
-      displayName: 'LastUpdatedAt';
+    lastModified: {
+      displayName: 'LastModified';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    postureId: {
-      displayName: 'PostureId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    psciMethod: {
-      displayName: 'PsciMethod';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sequenceOrder: {
+      displayName: 'SequenceOrder';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    stageName: {
+      displayName: 'StageName';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    timeoutMs: {
+      displayName: 'TimeoutMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +110,36 @@ export namespace updateBootSequence {
   };
 
   /**
-   * Modify the PSCI method, entry point offset, or warm/cold boot flag for an existing boot sequence.
+   * Modify the ordering, timeout, or mandatory flag of a boot stage in the guest boot pipeline.
    */
   export interface Params {
-    readonly bootSeqId: ActionParam.PrimitiveType<'string'>;
+    readonly arm64BootCoreRef: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entryPointOffset: ActionParam.PrimitiveType<'integer'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isWarmBoot: ActionParam.PrimitiveType<'boolean'>;
+    readonly isMandatory?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastUpdatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly postureId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly psciMethod: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sequenceOrder: ActionParam.PrimitiveType<'integer'>;
+
+    readonly stageName: ActionParam.PrimitiveType<'string'>;
+
+    readonly timeoutMs?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace updateBootSequence {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Modify the PSCI method, entry point offset, or warm/cold boot flag for an existing boot sequence.
+     * Modify the ordering, timeout, or mandatory flag of a boot stage in the guest boot pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateBootSequence.Params,
@@ -132,29 +164,33 @@ export namespace updateBootSequence {
 }
 
 /**
- * Modify the PSCI method, entry point offset, or warm/cold boot flag for an existing boot sequence.
+ * Modify the ordering, timeout, or mandatory flag of a boot stage in the guest boot pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bootSeqId
+ * @param {ActionParam.PrimitiveType<"string">} arm64BootCoreRef
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} entryPointOffset
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isWarmBoot
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdatedAt]
- * @param {ActionParam.PrimitiveType<"string">} [postureId]
- * @param {ActionParam.PrimitiveType<"string">} psciMethod
+ * @param {ActionParam.PrimitiveType<"boolean">} [isMandatory]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} sequenceOrder
+ * @param {ActionParam.PrimitiveType<"string">} stageName
+ * @param {ActionParam.PrimitiveType<"integer">} [timeoutMs]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateBootSequence extends ActionDefinition<updateBootSequence.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateBootSequence';
-    description: 'Modify the PSCI method, entry point offset, or warm/cold boot flag for an existing boot sequence.';
+    description: 'Modify the ordering, timeout, or mandatory flag of a boot stage in the guest boot pipeline.';
     displayName: 'Update Boot Sequence';
     modifiedEntities: {
       BootSequence: {

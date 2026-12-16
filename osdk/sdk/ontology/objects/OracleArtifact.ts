@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DecisionCore } from './DecisionCore.js';
+import type { DeviceTreeSpec } from './DeviceTreeSpec.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +18,41 @@ import type {
 
 export namespace OracleArtifact {
   export type PropertyKeys =
-    | 'artifactId'
-    | 'checksum'
-    | 'coreId'
+    | 'artifactName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'sourceCoreId'
+    | 'isFresh'
+    | 'kirEdnPath'
+    | 'lastVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
+    | 'sourceKotobaPath'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verifiedAt';
+    | 'validationDigest';
 
   export interface Links {
-    readonly sourceCore: $SingleLinkAccessor<DecisionCore>;
+    readonly decisionCore: $SingleLinkAccessor<DecisionCore>;
+    readonly deviceTreeSpec: $SingleLinkAccessor<DeviceTreeSpec>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'ArtifactName'
      */
-    readonly artifactId: $PropType['string'];
+    readonly artifactName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Checksum'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checksum: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CoreId'
-     */
-    readonly coreId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +68,12 @@ export namespace OracleArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,15 +86,45 @@ export namespace OracleArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsFresh'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isFresh: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceCoreId'
+     *   display name: 'KirEdnPath'
      */
-    readonly sourceCoreId: $PropType['string'] | undefined;
+    readonly kirEdnPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastVerified'
+     */
+    readonly lastVerified: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceKotobaPath'
+     */
+    readonly sourceKotobaPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +137,6 @@ export namespace OracleArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerifiedAt'
-     */
-    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +158,16 @@ export interface OracleArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OracleArtifact';
-  primaryKeyApiName: 'artifactId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OracleArtifact.ObjectSet;
     props: OracleArtifact.Props;
     linksType: OracleArtifact.Links;
     strictProps: OracleArtifact.StrictProps;
-    requiredProps: 'artifactId';
+    requiredProps: 'entityId';
     apiName: 'OracleArtifact';
-    description: 'A precompiled KIR EDN artifact shipped in resources/vmm/oracle, verified for freshness against its Kotoba source.';
+    description: 'A precompiled KIR (Kotoba Intermediate Representation) artifact shipped in resources/vmm/oracle, verified for freshness against its Kotoba source.';
     displayName: 'Oracle Artifact';
     icon: {
       type: 'blueprint';
@@ -146,36 +176,31 @@ export interface OracleArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceCore: $ObjectMetadata.Link<DecisionCore, false>;
+      decisionCore: $ObjectMetadata.Link<DecisionCore, false>;
+      deviceTreeSpec: $ObjectMetadata.Link<DeviceTreeSpec, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'artifactId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'ArtifactName'
        */
-      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      artifactName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Checksum'
+       *   display name: 'CanonicalTargetId'
        */
-      checksum: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CoreId'
-       */
-      coreId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +216,12 @@ export interface OracleArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,15 +234,45 @@ export interface OracleArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsFresh'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFresh: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceCoreId'
+       *   display name: 'KirEdnPath'
        */
-      sourceCoreId: $PropertyDef<'string', 'nullable', 'single'>;
+      kirEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastVerified'
+       */
+      lastVerified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceKotobaPath'
+       */
+      sourceKotobaPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +285,10 @@ export interface OracleArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerifiedAt'
-       */
-      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.OracleArtifact';
     status: 'ACTIVE';
-    titleProperty: 'artifactId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +298,7 @@ export const OracleArtifact = {
   type: 'object',
   apiName: 'OracleArtifact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'artifactId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OracleArtifact',

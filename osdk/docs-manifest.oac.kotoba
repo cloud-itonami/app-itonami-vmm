@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-vmm
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.vmmdecisioncores.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-vmm")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 7562)
+    (:md/sha256 "d5dd504ab3fb036d74b3ef977454b54abce2959a2866dae796660af21ce0cf76"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/adr/0001-decisions-for-a-foreign-guest-monitor.md")
+    (:md/role :adr)
+    (:md/bytes 3317)
+    (:md/sha256 "0010a55a11162d2a5815b11fc946381bf4ae3f2f8f5c6d17d17d128443c92b10"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/adr/0002-tee-guest-postures-tdx-sev-snp.md")
+    (:md/role :adr)
+    (:md/bytes 4059)
+    (:md/sha256 "60879edd7b6158c307ae322050e5be457f7ddeebee0a8b47c01ed63b00f2b249"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1196)
+    (:md/sha256 "8fc83cd7667864706468633211602b09eb35a7c804ebf1bfacac5b2947f46543"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "hermes/profiles/tee-guest-maint/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 4737)
+    (:md/sha256 "796a60e9503ec347e409a2aa3702586595e5f3f0f026a16d41fb04e0ddb6004f"))
+
+)
